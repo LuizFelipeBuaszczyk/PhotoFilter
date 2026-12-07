@@ -5,17 +5,15 @@ export default class ImageEngineGateway {
 
     constructor() {
         
-        const _memory = new WebAssembly.Memory({initial:32}); 
         WebAssembly.instantiateStreaming(fetch("engine.wasm"), {
-            js: {
-                mem: _memory,
-           }
+            
         }).then(response => this._set_engine(response.instance));
     }
 
     _set_engine (instance) {
         this.engine = instance
         this.memory = this.engine.exports.memory;
+        this.engine.exports.load_engine(0);
     }
 
     _read_image_in_memory(ptr, size) {
@@ -47,19 +45,21 @@ export default class ImageEngineGateway {
     _set_image_to_buffer(image, ptr) {
         const image_buffer = new Uint8Array(image);
         const buffer_length = image_buffer.length;
-        const view_image = new Uint8Array(this.memory.buffer, ptr, buffer_length);
+        const view_image = new Uint8ClampedArray(this.memory.buffer, ptr, buffer_length);
         view_image.set(image_buffer);
 
         return buffer_length;
     }
 
     addValue(image, value) {
-        const ptr = 0;
+        const ptr =  this.engine.exports.get_ptr_image(0);
         const buffer_length = this._set_image_to_buffer(image, ptr); 
-        const result = this.engine.exports.image_add_value(ptr, buffer_length, value);
+        const result = this.engine.exports.image_add_value(value);
         if (result == -1) throw "Erro ao somar valor!";
 
-        return this._read_image_in_memory(result, buffer_length); 
+        const result_ptr =  this.engine.exports.get_ptr_image(2);
+
+        return this._read_image_in_memory(result_ptr, buffer_length); 
     }
 
     subtValue(image, value) {

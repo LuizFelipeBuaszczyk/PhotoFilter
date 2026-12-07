@@ -14,57 +14,58 @@
 
 #include "types.h"
 
+#define MAX_LENGTH 250
+#define MAX_WIDTH 250
+#define MAX_IMAGES 3
+#define PIXELS_PER_IMAGE (MAX_WIDTH * MAX_WIDTH)
+
 int buffer_size_is_valid(int size){
     return size % 4 == 0 ? 0 : 1;
 } 
 
+static Image IMAGE_BUFFER[MAX_IMAGES];
+static Pixel pixels_image[MAX_IMAGES][PIXELS_PER_IMAGE];
 
 EMSCRIPTEN_KEEPALIVE
-int image_add_value(uint8_t *buffer, int size, int value) {
-    if (buffer_size_is_valid(size) != 0) {
-        return INVALID_BUFFER_SIZE;
+int load_engine(uint8_t *buffer) {
+    for (int i = 0; i < MAX_IMAGES; i++) {
+        int pixel_count = 0;
+        int base_offset = i * PIXELS_PER_IMAGE * 4;
+        int end_offset = base_offset + (PIXELS_PER_IMAGE * 4);
+
+        Pixel *pixels = pixels_image[i];
+
+        for (int j = base_offset; j < end_offset; ) {
+            pixels[pixel_count].red   = &buffer[j++];
+            pixels[pixel_count].green = &buffer[j++];
+            pixels[pixel_count].blue  = &buffer[j++];
+            pixels[pixel_count].alpha = &buffer[j++];
+            pixel_count++;
+        }
+
+        IMAGE_BUFFER[i].rows = MAX_LENGTH;
+        IMAGE_BUFFER[i].columns = MAX_WIDTH;
+        IMAGE_BUFFER[i].pixels = pixels;
     }
+    return 0;
+}
 
-    int size_pixels_array = size / 4;
-    int pixel_count = 0;
-    Pixel pixels[size_pixels_array];
+EMSCRIPTEN_KEEPALIVE
+int get_ptr_image(int choice) {
+    int total_size = MAX_LENGTH * MAX_WIDTH * 4;
 
-    for(int i=0; i<size;){
-        Pixel px;
-        px.red = &buffer[i++];
-        px.green = &buffer[i++];
-        px.blue = &buffer[i++];
-        px.alpha = &buffer[i++];
-    
-        pixels[pixel_count++] = px;
-    }
+    return total_size * choice;
+}
 
-    Image image;
-    image.rows = 250;
-    image.columns = 250;
-    image.pixels = (Pixel *)&pixels;
+EMSCRIPTEN_KEEPALIVE
+int image_add_value(int value) {
 
-    pixel_count=0;
-    Pixel result_pixels[size_pixels_array];
-    for(int i=size; i<size+size;){
-        Pixel px;
-        px.red = &buffer[i++];
-        px.green = &buffer[i++];
-        px.blue = &buffer[i++];
-        px.alpha = &buffer[i++];
+    if (*IMAGE_BUFFER[0].pixels[0].red == 0) return -1;
     
-        result_pixels[pixel_count++] = px;
-    }
-    
-    Image result_image;
-    result_image.rows = 250;
-    result_image.columns = 250;
-    result_image.pixels = (Pixel *) &result_pixels;
-    
-    Status result = add_value(value, &image, &result_image);
+    Status result = add_value(value, &IMAGE_BUFFER[0], &IMAGE_BUFFER[2]);
     if (result != OK) return result;
 
-    return size;
+    return 0;
 }
 
 EMSCRIPTEN_KEEPALIVE
