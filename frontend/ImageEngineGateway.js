@@ -21,8 +21,9 @@ export default class ImageEngineGateway {
         this.ptr_image3 = this.engine.exports.get_ptr_image(2);
     }
 
-    _read_image_in_memory(ptr, size) {
-        const view_image = new Uint8Array(this.memory.buffer, ptr, size);
+    _read_result_image() {
+        const buffer_size = 250000;
+        const view_image = new Uint8Array(this.memory.buffer, this.ptr_image3, buffer_size);
         let image_matrix = [[]];
         let row_count = 0;
         let column_count = 0;
@@ -61,7 +62,7 @@ export default class ImageEngineGateway {
         const result = this.engine.exports.image_add_value(value);
         if (result == -1) throw "Erro ao somar valor!";
 
-        return this._read_image_in_memory(this.ptr_image3, buffer_length); 
+        return this._read_result_image();
     }
 
     subtValue(image, value) {
@@ -69,7 +70,7 @@ export default class ImageEngineGateway {
         const result = this.engine.exports.image_subt_value(value);
         if (result == -1) throw "Erro ao subtrair valor!";
 
-        return this._read_image_in_memory(this.ptr_image3, buffer_length); 
+        return this._read_result_image();
     }
 
     multiplyValue(image, value) {
@@ -77,7 +78,7 @@ export default class ImageEngineGateway {
         const result = this.engine.exports.image_multiply_value(value);
         if (result == -1) throw "Erro ao multiplicar valor!";
 
-        return this._read_image_in_memory(this.ptr_image3, buffer_length); 
+        return this._read_result_image();
     }
 
     divValue(image, value) {
@@ -85,23 +86,21 @@ export default class ImageEngineGateway {
         const result = this.engine.exports.image_div_value(value);
         if (result == -1) throw "Erro ao dividir valor!";
 
-        return this._read_image_in_memory(this.ptr_image3, buffer_length);     
+        return this._read_result_image();
     }
 
     invertHorizontal(image) {
-        const ptr = 0;
-        const buffer_length = this._set_image_to_buffer(image, ptr); 
-        const result = this.engine.exports.image_invert_horizontal(ptr, buffer_length);
+        const buffer_length = this._set_image_to_buffer(image, this.ptr_image1); 
+        const result = this.engine.exports.image_invert_horizontal();
         if (result == -1) throw "Erro ao inverter horizontalmente!";
-        return this._read_image_in_memory(result, buffer_length);         
+        return this._read_result_image();
     }
 
     invertVerticle(image) {
-        const ptr = 0;
-        const buffer_length = this._set_image_to_buffer(image, ptr); 
-        const result = this.engine.exports.image_invert_vertical(ptr, buffer_length);
+        const buffer_length = this._set_image_to_buffer(image, this.ptr_image1); 
+        const result = this.engine.exports.image_invert_vertical();
         if (result == -1) throw "Erro ao inverter verticalmente!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     convolutionAverage(image, kernel_size) {
@@ -109,7 +108,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convolution_average(ptr, buffer_length, kernel_size);
         if (result == -1) throw "Erro ao realizar a covolução média!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     convolutionMin(image, kernel_size) {
@@ -117,7 +116,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convolution_min(ptr, buffer_length, kernel_size);
         if (result == -1) throw "Erro ao realizar a convolução miníma!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
     
     convolutionMax(image, kernel_size) {
@@ -125,7 +124,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convolution_max(ptr, buffer_length, kernel_size);
         if (result == -1) throw "Erro ao realizar a convolução máxima!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     convolutionMedian(image, kernel_size) {
@@ -133,7 +132,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convolution_median(ptr, buffer_length, kernel_size);
         if (result == -1) throw "Erro ao realizar a convolução mediana!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     convolutionOrder(image, kernel_size, order_value) {
@@ -141,7 +140,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convolution_order(ptr, buffer_length, kernel_size, order_value);
         if (result == -1) throw "Erro ao realizar a convolução ordem!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image()
     }
 
     convolutionConservativeSuavization(image, kernel_size) {
@@ -149,7 +148,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convolution_conservative_smoothing(ptr, buffer_length, kernel_size);
         if (result == -1) throw "Erro ao realizar a convolução suavização conservativa!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     convolutionGaussian(image, kernel_size, sigma) {
@@ -157,7 +156,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convolution_gaussian(ptr, buffer_length, kernel_size, sigma);
         if (result == -1) throw "Erro ao realizar a convolução gaussiana!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     borderPrewit(image) {
@@ -165,7 +164,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_border_detection_prewit(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar detecção de borda prewit!";
-        return this._read_image_in_memory(result, buffer_length);   
+        return this._read_result_image();
     } 
 
     borderSobel(image) {
@@ -173,7 +172,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_border_detection_sobel(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar detecção de borda sobel!";
-        return this._read_image_in_memory(result, buffer_length);     
+        return this._read_result_image();
     }
 
     borderLaplacian(image) {
@@ -181,7 +180,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_border_detection_laplacian(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar detecção de borda laplacian!";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     morphologicalDilatation (image, kernel_size, kernel_type){
@@ -189,7 +188,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_morphology_dilation(ptr, buffer_length, kernel_size, kernel_type);
         if (result == -1) throw "Erro ao realizar operação morfológica de dilatação";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     morphologicalErosion (image, kernel_size, kernel_type){
@@ -197,7 +196,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_morphology_erosion(ptr, buffer_length, kernel_size, kernel_type);
         if (result == -1) throw "Erro ao realizar operação morfológica de erosão";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     morphologicalOpening (image, kernel_size, kernel_type){
@@ -205,7 +204,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_morphology_opening(ptr, buffer_length, kernel_size, kernel_type);
         if (result == -1) throw "Erro ao realizar operação morfológica de abertura";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     morphologicalClosing (image, kernel_size, kernel_type){
@@ -213,7 +212,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_morphology_closing(ptr, buffer_length, kernel_size, kernel_type);
         if (result == -1) throw "Erro ao realizar operação morfológica de fechamento";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     morphologicalOutline (image, kernel_size, kernel_type){
@@ -221,7 +220,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_morphology_outline(ptr, buffer_length, kernel_size, kernel_type);
         if (result == -1) throw "Erro ao realizar operação morfológica de contorno";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
     
     convertToGrayScale(image){
@@ -229,7 +228,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convert_to_grayscale(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar a conversão para escala de cinza";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     convertToBinaryScale(image){
@@ -237,7 +236,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_convert_to_binaryscale(ptr, buffer_length, 128);
         if (result == -1) throw "Erro ao realizar a conversão para escala binária";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     // 2 Images
@@ -247,7 +246,7 @@ export default class ImageEngineGateway {
         const buffer_length_image2 = this._set_image_to_buffer(image2, buffer_length);
         const result = this.engine.exports.image_add_image(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar soma entre duas imagens";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     subtImages(image1, image2) {
@@ -256,7 +255,7 @@ export default class ImageEngineGateway {
         const buffer_length_image2 = this._set_image_to_buffer(image2, buffer_length);
         const result = this.engine.exports.image_subt_image(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar subtração entre duas imagens";
-        return this._read_image_in_memory(result, buffer_length);    
+        return this._read_result_image();
     }
 
     logicAND(image1, image2) {
@@ -265,7 +264,7 @@ export default class ImageEngineGateway {
         const buffer_length_image2 = this._set_image_to_buffer(image2, buffer_length);
         const result = this.engine.exports.image_logic_and_image(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar a operação lógica AND entre duas imagens";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     logicOR(image1, image2) {
@@ -274,7 +273,7 @@ export default class ImageEngineGateway {
         const buffer_length_image2 = this._set_image_to_buffer(image2, buffer_length);
         const result = this.engine.exports.image_logic_or_image(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar a operação lógica OR entre duas imagens";
-        return this._read_image_in_memory(result, buffer_length);    
+        return this._read_result_image();
     }
 
     logicXOR(image1, image2) {
@@ -283,7 +282,7 @@ export default class ImageEngineGateway {
         const buffer_length_image2 = this._set_image_to_buffer(image2, buffer_length);
         const result = this.engine.exports.image_logic_xor_image(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar a operação lógica XOR entre duas imagens";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
 
     logicNOT(image) {
@@ -291,7 +290,7 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_logic_not(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar a operação lógica NOT na imagem";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
     }
     
     linearAverage(image1, image2) {
@@ -300,7 +299,7 @@ export default class ImageEngineGateway {
         const buffer_length_image2 = this._set_image_to_buffer(image2, buffer_length);
         const result = this.engine.exports.image_linear_average_image(ptr, buffer_length);
         if (result == -1) throw "Erro ao realizar a operação linear de média entre duas imagens";
-        return this._read_image_in_memory(result, buffer_length);
+        return this._read_result_image();
      }
 
     linearBlending(image1, image2, value) {
@@ -309,7 +308,7 @@ export default class ImageEngineGateway {
         const buffer_length_image2 = this._set_image_to_buffer(image2, buffer_length);
         const result = this.engine.exports.image_linear_blending_image(ptr, buffer_length, value);
         if (result == -1) throw "Erro ao realizar a operação linear blending entre duas imagens";
-        return this._read_image_in_memory(result, buffer_length);   
+        return this._read_result_image();
     }
 
     equalizeHistogram(image) {
@@ -317,6 +316,6 @@ export default class ImageEngineGateway {
         const buffer_length = this._set_image_to_buffer(image, ptr); 
         const result = this.engine.exports.image_histogram_equalize(ptr, buffer_length);
         if (result == -1) throw "Erro ao equalizar histograma da imagem"
-        return this._read_image_in_memory(result, buffer_length);   
+        return this._read_result_image();
     }
 }
