@@ -14,6 +14,11 @@ export default class ImageEngineGateway {
         this.engine = instance
         this.memory = this.engine.exports.memory;
         this.engine.exports.load_engine(0);
+
+        // Ponteiros das imagens 
+        this.ptr_image1 = this.engine.exports.get_ptr_image(0);
+        this.ptr_image2 = this.engine.exports.get_ptr_image(1);
+        this.ptr_image3 = this.engine.exports.get_ptr_image(2);
     }
 
     _read_image_in_memory(ptr, size) {
@@ -52,47 +57,35 @@ export default class ImageEngineGateway {
     }
 
     addValue(image, value) {
-        const ptr =  this.engine.exports.get_ptr_image(0);
-        const buffer_length = this._set_image_to_buffer(image, ptr); 
+        const buffer_length = this._set_image_to_buffer(image, this.ptr_image1); 
         const result = this.engine.exports.image_add_value(value);
         if (result == -1) throw "Erro ao somar valor!";
 
-        const result_ptr =  this.engine.exports.get_ptr_image(2);
-
-        return this._read_image_in_memory(result_ptr, buffer_length); 
+        return this._read_image_in_memory(this.ptr_image3, buffer_length); 
     }
 
     subtValue(image, value) {
-        const ptr =  this.engine.exports.get_ptr_image(0);
-        const buffer_length = this._set_image_to_buffer(image, ptr); 
+        const buffer_length = this._set_image_to_buffer(image, this.ptr_image2); 
         const result = this.engine.exports.image_subt_value(value);
         if (result == -1) throw "Erro ao subtrair valor!";
 
-        const result_ptr = this.engine.exports.get_ptr_image(2);
-
-        return this._read_image_in_memory(result_ptr, buffer_length); 
+        return this._read_image_in_memory(this.ptr_image3, buffer_length); 
     }
 
     multiplyValue(image, value) {
-        const ptr =  this.engine.exports.get_ptr_image(0);
-        const buffer_length = this._set_image_to_buffer(image, ptr); 
+        const buffer_length = this._set_image_to_buffer(image, this.ptr_image1); 
         const result = this.engine.exports.image_multiply_value(value);
         if (result == -1) throw "Erro ao multiplicar valor!";
 
-        const result_ptr = this.engine.exports.get_ptr_image(2);
-
-        return this._read_image_in_memory(result_ptr, buffer_length); 
+        return this._read_image_in_memory(this.ptr_image3, buffer_length); 
     }
 
     divValue(image, value) {
-        const ptr =  this.engine.exports.get_ptr_image(0);
-        const buffer_length = this._set_image_to_buffer(image, ptr); 
+        const buffer_length = this._set_image_to_buffer(image, this.ptr_image1); 
         const result = this.engine.exports.image_div_value(value);
         if (result == -1) throw "Erro ao dividir valor!";
 
-        const result_ptr = this.engine.exports.get_ptr_image(2);
-
-        return this._read_image_in_memory(result_ptr, buffer_length);     
+        return this._read_image_in_memory(this.ptr_image3, buffer_length);     
     }
 
     invertHorizontal(image) {
