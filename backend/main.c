@@ -59,160 +59,22 @@ int get_ptr_image(int choice) {
 
 EMSCRIPTEN_KEEPALIVE
 int image_add_value(int value) {
-
-    if (*IMAGE_BUFFER[0].pixels[0].red == 0) return -1;
-    
-    Status result = add_value(value, &IMAGE_BUFFER[0], &IMAGE_BUFFER[2]);
-    if (result != OK) return result;
-
-    return 0;
+    return add_value(value, &IMAGE_BUFFER[0], &IMAGE_BUFFER[2]);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int image_subt_value(uint8_t *buffer, int size, int value) {
-    if (buffer_size_is_valid(size) != 0) {
-        return INVALID_BUFFER_SIZE;
-    }
-
-    int size_pixels_array = size / 4;
-    int pixel_count = 0;
-    Pixel pixels[size_pixels_array];
-
-    for(int i=0; i<size;){
-        Pixel px;
-        px.red = &buffer[i++];
-        px.green = &buffer[i++];
-        px.blue = &buffer[i++];
-        px.alpha = &buffer[i++];
-    
-        pixels[pixel_count++] = px;
-    }
-    
-    Image image;
-    image.rows = 250;
-    image.columns = 250;
-    image.pixels = (Pixel *)&pixels;
-
-    pixel_count=0;
-    Pixel result_pixels[size_pixels_array];
-
-    for(int i=size; i<size+size;){
-        Pixel px;
-        px.red = &buffer[i++];
-        px.green = &buffer[i++];
-        px.blue = &buffer[i++];
-        px.alpha = &buffer[i++];
-    
-        result_pixels[pixel_count++] = px;
-    }
-    
-    Image result_image;
-    result_image.rows = 250;
-    result_image.columns = 250;
-    result_image.pixels = (Pixel *) &result_pixels;
-
-    Status result = subt_value(value, &image, &result_image);
-    if (result != OK) return result;
-
-    return size;
+int image_subt_value(int value) {
+    return subt_value(value, &IMAGE_BUFFER[0], &IMAGE_BUFFER[2]);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int image_multiply_value(uint8_t *buffer, int size, int value) {
-    if (buffer_size_is_valid(size) != 0) {
-        return INVALID_BUFFER_SIZE;
-    }
-
-    int size_pixels_array = size / 4;
-    int pixel_count = 0;
-    Pixel pixels[size_pixels_array];
-
-    for(int i=0; i<size;){
-        Pixel px;
-        px.red = &buffer[i++];
-        px.green = &buffer[i++];
-        px.blue = &buffer[i++];
-        px.alpha = &buffer[i++];
-    
-        pixels[pixel_count++] = px;
-    }
-    
-    Image image;
-    image.rows = 250;
-    image.columns = 250;
-    image.pixels = (Pixel *)&pixels;
-
-    pixel_count=0;
-    Pixel result_pixels[size_pixels_array];
-
-    for(int i=size; i<size+size;){
-        Pixel px;
-        px.red = &buffer[i++];
-        px.green = &buffer[i++];
-        px.blue = &buffer[i++];
-        px.alpha = &buffer[i++];
-    
-        result_pixels[pixel_count++] = px;
-    }
-    
-    Image result_image;
-    result_image.rows = 250;
-    result_image.columns = 250;
-    result_image.pixels = (Pixel *) &result_pixels;
-
-    Status result = multiply_value(value, &image, &result_image);
-    if(result != OK) return result;
-
-    return size;
+int image_multiply_value(int value) {
+    return multiply_value(value, &IMAGE_BUFFER[0], &IMAGE_BUFFER[2]);
 }
 
 EMSCRIPTEN_KEEPALIVE
-int image_div_value(uint8_t *buffer, int size, int value) {
-    if (buffer_size_is_valid(size) != 0) {
-        return INVALID_BUFFER_SIZE;
-    }
-
-    int size_pixels_array = size / 4;
-    int pixel_count = 0;
-    Pixel pixels[size_pixels_array];
-
-    for(int i=0; i<size;){
-        Pixel px;
-        px.red = &buffer[i++];
-        px.green = &buffer[i++];
-        px.blue = &buffer[i++];
-        px.alpha = &buffer[i++];
-    
-        pixels[pixel_count++] = px;
-    }
-    
-    Image image;
-    image.rows = 250;
-    image.columns = 250;
-    image.pixels = (Pixel *)&pixels;
-
-    pixel_count=0;
-    Pixel result_pixels[size_pixels_array];
-
-    for(int i=size; i<size+size;){
-        Pixel px;
-        px.red = &buffer[i++];
-        px.green = &buffer[i++];
-        px.blue = &buffer[i++];
-        px.alpha = &buffer[i++];
-    
-        result_pixels[pixel_count++] = px;
-    }
-    
-    Image result_image;
-    result_image.rows = 250;
-    result_image.columns = 250;
-    result_image.pixels = (Pixel *) &result_pixels;
-
-    Status result = div_value(value, &image, &result_image);
-    if (result != OK) return result;
-
-    return size;
+int image_div_value(int value) {
+    return div_value(value, &IMAGE_BUFFER[0], &IMAGE_BUFFER[2]);
 }
 
 EMSCRIPTEN_KEEPALIVE
